@@ -1,0 +1,360 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================
+   PRINT STYLES - Bill Printing
+   ============================================ */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  #bill-content,
+  #bill-content * {
+    visibility: visible;
+  }
+
+  #bill-content {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+
+  @page {
+    size: 80mm auto;
+    margin: 5mm;
+  }
+}
+
+/* ============================================
+   MODAL SYSTEM FIX
+   Root cause: Overlapping modals and z-index issues
+   ============================================ */
+
+/* Prevent body scroll when modal is open */
+body.modal-open {
+  overflow: hidden;
+}
+
+/* Base layer - ensure everything is interactive by default */
+html,
+body,
+#root {
+  pointer-events: auto;
+  position: relative;
+}
+
+/* ============================================
+   Z-INDEX HIERARCHY (Clear & Organized)
+   ============================================ */
+
+/* Layer 0: Base content (default) */
+.z-0 { z-index: 0; }
+
+/* Layer 1: Elevated content (dropdowns, tooltips) */
+.z-10 { z-index: 10; }
+
+/* Layer 2: Sticky headers, floating elements */
+.z-20 { z-index: 20; }
+
+/* Layer 3: Popovers, date pickers */
+.z-30 { z-index: 30; }
+
+/* Layer 4: Modals backdrop */
+.modal-backdrop,
+.fixed.inset-0.bg-black,
+.fixed.inset-0.bg-opacity-50,
+[class*="backdrop"] {
+  z-index: 1000 !important;
+  pointer-events: auto !important;
+}
+
+/* Layer 5: Modal content */
+.modal-content,
+[role="dialog"],
+[aria-modal="true"],
+.fixed > .bg-white,
+.fixed > div > .bg-white {
+  z-index: 1001 !important;
+  pointer-events: auto !important;
+  position: relative;
+}
+
+/* Ensure all modal children are interactive */
+[role="dialog"] *,
+[aria-modal="true"] *,
+.modal-content * {
+  pointer-events: auto !important;
+}
+
+/* ============================================
+   FORM ELEMENTS - Always Interactive
+   ============================================ */
+
+/* All interactive elements should be clickable */
+button,
+input,
+select,
+textarea,
+a,
+label,
+[role="button"],
+[type="button"],
+[type="submit"],
+[type="reset"] {
+  pointer-events: auto !important;
+  position: relative;
+  z-index: 1;
+}
+
+/* Disabled elements should show not-allowed cursor */
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled {
+  pointer-events: auto !important;
+  cursor: not-allowed !important;
+  opacity: 0.5;
+}
+
+/* Focus states should be on top */
+input:focus,
+select:focus,
+textarea:focus,
+button:focus {
+  z-index: 2;
+  outline: 2px solid #ff7e00;
+  outline-offset: 2px;
+}
+
+/* ============================================
+   DROPDOWN & SELECT FIX
+   ============================================ */
+
+/* Native select elements */
+select {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  position: relative;
+  z-index: 10;
+  appearance: auto;
+}
+
+select:focus {
+  z-index: 100;
+}
+
+/* Select options should be clickable */
+option {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+}
+
+/* Custom dropdown menus */
+.dropdown-menu,
+[role="menu"],
+[role="listbox"],
+.select-options {
+  pointer-events: auto !important;
+  z-index: 100 !important;
+  position: absolute;
+}
+
+/* React Select library support */
+.react-select__control,
+.react-select__menu,
+.react-select__option {
+  pointer-events: auto !important;
+  z-index: 100 !important;
+}
+
+/* ============================================
+   MODAL INTERACTION FIX
+   ============================================ */
+
+/* Modal containers should block background clicks */
+.fixed.inset-0 {
+  pointer-events: auto !important;
+}
+
+/* But allow clicking to close via backdrop */
+.modal-backdrop {
+  pointer-events: auto !important;
+}
+
+/* Modal content should be fully interactive */
+.modal-dialog,
+.modal-panel {
+  pointer-events: auto !important;
+  position: relative;
+  z-index: 1001;
+}
+
+/* Remove empty blocking overlays */
+.fixed.inset-0:empty:not(.modal-backdrop) {
+  pointer-events: none !important;
+}
+
+/* ============================================
+   TABLE INTERACTIONS
+   ============================================ */
+
+table,
+thead,
+tbody,
+tfoot,
+tr,
+th,
+td {
+  pointer-events: auto !important;
+}
+
+/* Ensure table buttons are clickable */
+table button,
+table input,
+table select,
+td button,
+td input,
+td select {
+  pointer-events: auto !important;
+  position: relative;
+  z-index: 1;
+}
+
+/* ============================================
+   SCROLLABLE AREAS
+   ============================================ */
+
+.overflow-auto,
+.overflow-scroll,
+.overflow-y-auto,
+.overflow-x-auto,
+.overflow-y-scroll,
+.overflow-x-scroll {
+  pointer-events: auto !important;
+}
+
+/* ============================================
+   SPECIAL CASES
+   ============================================ */
+
+/* Date pickers */
+.react-datepicker,
+.react-datepicker__input-container input,
+[class*="datepicker"] {
+  pointer-events: auto !important;
+  z-index: 100 !important;
+}
+
+/* Hidden elements shouldn't block clicks */
+[style*="opacity: 0"],
+[style*="visibility: hidden"],
+.hidden {
+  pointer-events: none !important;
+}
+
+/* But if they're being used for accessibility */
+.sr-only,
+[aria-hidden="true"]:not(button):not(input):not(select) {
+  pointer-events: none !important;
+}
+
+/* Pseudo-elements shouldn't block clicks */
+*::before,
+*::after {
+  pointer-events: none !important;
+}
+
+/* ============================================
+   ACCESSIBILITY
+   ============================================ */
+
+/* Visible focus indicator */
+*:focus-visible {
+  outline: 2px solid #ff7e00;
+  outline-offset: 2px;
+  z-index: 10;
+}
+
+/* Keyboard navigation support */
+a:focus,
+button:focus,
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid #ff7e00;
+  outline-offset: 2px;
+}
+
+/* ============================================
+   DEBUGGING (Uncomment to visualize layers)
+   ============================================ */
+/*
+.modal-backdrop {
+  outline: 3px solid rgba(255, 0, 0, 0.5) !important;
+}
+
+[role="dialog"] {
+  outline: 3px solid rgba(0, 255, 0, 0.5) !important;
+}
+
+button, input, select, textarea {
+  outline: 2px solid rgba(0, 0, 255, 0.3) !important;
+}
+*/
+
+/* ============================================
+   SWIGGY ORANGE BRAND COLORS
+   ============================================ */
+
+:root {
+  --swiggy-orange: #ff7e00;
+  --swiggy-orange-dark: #e66c00;
+  --swiggy-orange-light: #ffa040;
+}
+
+/* ============================================
+   CUSTOM SCROLLBAR
+   ============================================ */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+/* ============================================
+   UTILITY CLASSES
+   ============================================ */
+
+/* Force pointer events (use sparingly) */
+.force-interactive {
+  pointer-events: auto !important;
+}
+
+/* Force non-interactive (use for decorative elements) */
+.force-non-interactive {
+  pointer-events: none !important;
+}
+
+/* Modal open state helper */
+.modal-open-helper {
+  overflow: hidden;
+  position: fixed;
+  width: 100%;
+}
